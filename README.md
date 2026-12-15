@@ -1,125 +1,79 @@
-# SignalLab — AI Trading Research Assistant
+# SignalLab: Trading Research Workflow Prototype
 
-A small functional prototype for the AlgoChowk AI Full-Stack Developer Intern assignment.
+A small front-end prototype built for the AlgoChowk AI Full-Stack Developer Intern assignment (Option 2: Thinking & Building Challenge).
 
-## Chosen option
+It shows a workflow for turning a vague trading question into a testable experiment:
 
-**Option 2 — AI Full-Stack Developer Intern: Thinking & Building Challenge**
+**Ask -> Clarify -> Define -> Test -> Learn**
 
-The assignment asks for a workflow of:
+It is a workflow demo, not a trading tool. **There is no AI model in this version**, and the backtest numbers are fixed sample values, not real market results.
 
-**Question → Clarify → Define → Test → Learn**
+## What It Does
 
-The prototype intentionally focuses on that workflow instead of trying to build a complete trading platform.
+1. Takes a plain-English trading research question.
+2. Reads the instrument, entry condition, filter and holding period from the text with keyword and regex rules.
+3. Detects a missing holding period and asks the user to choose one instead of guessing.
+4. Turns the question into a structured experiment with its assumptions listed.
+5. Shows a **simulated** backtest result.
+6. Separates "what the data shows" from "what we can reasonably conclude".
+7. Suggests follow-up research questions and keeps a short local history.
 
-## What it does
+## What Is Real and What Is Not
 
-1. Accepts a natural-language trading research question.
-2. Extracts the instrument, timeframe, entry condition, filter and holding period when present.
-3. Detects a key missing parameter instead of silently inventing it.
-4. Lets the user confirm a holding period.
-5. Converts the question into a structured experiment with visible assumptions.
-6. Runs an illustrative sample backtest using simulated results.
-7. Separates what the data shows from what the system concludes.
-8. Suggests next research questions.
-9. Keeps a short local history of recent questions.
+| Part | Status |
+|---|---|
+| Question parsing | Keyword and regex rules in `parseQuestion()`. It recognises NIFTY and BANKNIFTY, percentages, holding periods and volatility words. |
+| Experiment definition | Built from the parsed fields, with documented default assumptions. |
+| Backtest | **Not a real backtest.** `simulateBacktest()` returns fixed demo numbers that change only with the volatility filter. The screen is labelled "SIMULATED DATA". |
+| Chart | Illustrative bars with fixed values. |
+| LLM or API | None. No backend and no API key are needed. |
 
 ## Technology
 
-- React
-- Vite
-- JavaScript
-- Lucide React icons
-- CSS
-- No backend or API key is required for the demo.
+React, Vite, JavaScript, Lucide React icons and CSS.
 
 ## Architecture
 
 ```text
-Natural-language question
-        |
-        v
-  parseQuestion()
-        |
-        +---- missing important field? ----> Clarification UI
-        |
-        v
- buildExperiment()
-        |
-        v
- simulateBacktest()
-        |
-        v
- Evidence + conclusion + next questions
+Question -> parseQuestion() -> missing field? -> Clarification screen
+                              -> buildExperiment() -> simulateBacktest() -> Evidence, conclusion, next questions
 ```
 
-The parsing and experiment-building functions are deliberately small and isolated so they can later be replaced with an LLM API and a real backtesting service without changing the UI flow.
+The parsing and experiment functions are small and separate, so they can later be replaced by an LLM call and a real backtesting service without changing the screens.
 
-## Why simulated data?
+## Run Locally
 
-The assignment explicitly permits simulated/mock data and says a production-grade backtesting engine is not required. The prototype therefore demonstrates the research workflow without presenting invented numbers as real market evidence.
-
-## Run locally
-
-Requirements: Node.js 18+.
+Requires Node.js 18 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open the local URL shown by Vite.
+Open the local URL that Vite prints. For a production build, run `npm run build` and then `npm run preview`.
 
-For a production build:
+## Key Product Decisions
 
-```bash
-npm run build
-npm run preview
-```
-
-## Key product decisions
-
-### 1. Clarify rather than guess
-
-“Does buying NIFTY after a sharp fall work?” is incomplete. “Work” requires a measurable outcome, and a holding period is a minimum parameter. The UI therefore asks for the holding period.
-
-### 2. Make assumptions visible
-
-If the user says “sharp fall” but gives no threshold, the prototype proposes a 1.5% daily decline and labels it as a proposed definition.
-
-### 3. Avoid look-ahead bias
-
-The entry is defined as the next session open after the signal is observed rather than the same close used to detect the signal.
-
-### 4. Include costs
-
-The experiment exposes a round-trip transaction-cost and slippage assumption so the result is not interpreted as a frictionless return.
-
-### 5. Separate evidence from conclusion
-
-The Learn screen has separate sections for “What the data shows” and “What we can reasonably conclude”.
+1. **Clarify rather than guess.** "Does buying NIFTY after a sharp fall work?" is incomplete. A holding period is the minimum needed, so the app asks for it.
+2. **Make assumptions visible.** If the user says "sharp fall" without a number, the app proposes a 1.5% daily decline and labels it as proposed.
+3. **Avoid look-ahead bias.** Entry is the next session open after the signal, not the same close used to detect it.
+4. **Include costs.** The experiment lists a round-trip cost and slippage assumption.
+5. **Separate evidence from conclusion.** The Learn screen has two separate sections.
 
 ## AI Usage Note
 
-I used ChatGPT as a development partner to:
-- interpret the assignment requirements;
-- help structure the research workflow;
-- generate and refine initial React/CSS implementation ideas;
-- review edge cases around ambiguity and assumptions;
-- draft README and thinking-note content.
+I used ChatGPT as a development partner to interpret the assignment, structure the workflow, generate and refine initial React and CSS code, review edge cases around ambiguity, and draft the documentation.
 
-I personally chose the product flow, the clarification rule, the distinction between user-provided information and assumptions, the experiment schema, the simulated-test disclosure, and the UI structure. I also reviewed and modified the generated implementation so that the prototype remains intentionally small and understandable.
+I chose the product flow, the clarification rule, the split between user-given facts and assumptions, the experiment structure, the simulated-data disclosure and the screen layout. I reviewed and changed the generated code so the prototype stays small and understandable. I chose not to build a generic chatbot because the point was to structure a research problem.
 
-I rejected the idea of making it a generic chatbot because the assignment evaluates whether AI is used meaningfully to structure a research problem.
+## What I Would Improve With More Time
 
-## What I would improve with more time
+1. Replace the keyword parser with structured LLM output checked against a JSON schema.
+2. Add a backend that validates experiment definitions before running them.
+3. Connect a licensed historical data source and a real backtesting engine with point-in-time data.
+4. Check for look-ahead bias, survivorship bias and data leakage.
+5. Store experiments and results so the system can compare them.
+6. Add statistical significance, confidence intervals and out-of-sample testing.
+7. Add authentication and rate limits before any public deployment.
 
-1. Replace deterministic parsing with structured LLM output using JSON schema validation.
-2. Add a backend that validates experiment definitions before execution.
-3. Connect a licensed historical market-data source.
-4. Build a real backtesting engine with point-in-time data handling.
-5. Add explicit checks for look-ahead bias, survivorship bias and data leakage.
-6. Store experiments and results in a database so the system can remember what it learned.
-7. Add experiment comparison and reproducibility/versioning.
-8. Add statistical significance, confidence intervals and out-of-sample testing.
-9. Add authentication and rate limits if deployed publicly.
+*Research assistant, not financial advice.*
