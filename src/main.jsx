@@ -139,7 +139,7 @@ function App() {
           <div className="logo"><FlaskConical size={19}/></div>
           <div>
             <strong>SignalLab</strong>
-            <span>AI trading research</span>
+            <span>Trading research workflow</span>
           </div>
         </div>
         <div className="top-actions">
@@ -194,7 +194,7 @@ function App() {
             )}
 
             {step === 2 && (
-              <Card icon={<CircleHelp size={18}/>} title="Clarify before testing" kicker="AI INTERPRETATION">
+              <Card icon={<CircleHelp size={18}/>} title="Clarify before testing" kicker="PARSED QUESTION">
                 <div className="interpret">
                   <div className="interpret-title">What I understood</div>
                   <p>“{parsed.question}”</p>
